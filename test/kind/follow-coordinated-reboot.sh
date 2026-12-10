@@ -40,7 +40,15 @@ max_attempts="20"
 sleep_time=60
 attempt_num=1
 
+# kind nodes share the host kernel, so their boot ID likely does not change on a reboot: the
+# silencer then cannot see the reboot itself. Log it before and after to know which case CI saw.
+function log_boot_ids {
+    echo "Node boot IDs $1 the reboots:"
+    "$KUBECTL_CMD" get nodes -o custom-columns=NAME:.metadata.name,BOOTID:.status.nodeInfo.bootID
+}
+
 set +o errexit
+log_boot_ids before
 echo "There are $NODECOUNT nodes in the cluster"
 until [ ${#was_unschedulable[@]} == "$NODECOUNT" ] && [ ${#has_recovered[@]} == "$NODECOUNT" ]
 do
@@ -89,4 +97,5 @@ do
     (( attempt_num++ ))
 done
 
+log_boot_ids after
 echo "Test successful"

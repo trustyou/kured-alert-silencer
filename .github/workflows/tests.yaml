@@ -70,10 +70,13 @@ jobs:
       fail-fast: false
       matrix:
         job:
-          - {kubernetes: "1.36", concurrency: 1}
-          - {kubernetes: "1.35", concurrency: 1}
-          - {kubernetes: "1.36", concurrency: 2}
-          - {kubernetes: "1.35", concurrency: 2}
+          - {kubernetes: "1.36", concurrency: 1, lockReleaseDelay: "0"}
+          - {kubernetes: "1.35", concurrency: 1, lockReleaseDelay: "0"}
+          - {kubernetes: "1.36", concurrency: 2, lockReleaseDelay: "0"}
+          - {kubernetes: "1.35", concurrency: 2, lockReleaseDelay: "0"}
+          # kured holds the lock after the reboot: silences must end before it, and not come back.
+          # Concurrency 2 keeps the run within follow-coordinated-reboot.sh's 20 minutes
+          - {kubernetes: "1.36", concurrency: 2, lockReleaseDelay: "2m"}
     steps:
       - uses: actions/checkout@v7
       - name: Ensure go version
@@ -91,7 +94,7 @@ jobs:
       - name: Build artifacts
         run: |
           VERSION="${{ steps.tags.outputs.sha_short }}" make image
-          VERSION="${{ steps.tags.outputs.sha_short }}" make manifest
+          VERSION="${{ steps.tags.outputs.sha_short }}" make e2e-manifest
 
       - name: Workaround "Failed to attach 1 to compat systemd cgroup /actions_job/..." on gh actions
         run: |
@@ -131,7 +134,8 @@ jobs:
           ./get_helm.sh
 
           helm repo add kubereboot https://kubereboot.github.io/charts
-          helm install -n kube-system kured kubereboot/kured --set configuration.period=10s --set configuration.concurrency=${{ matrix.job.concurrency }}
+          helm install -n kube-system kured kubereboot/kured --set configuration.period=10s --set configuration.concurrency=${{ matrix.job.concurrency }} \
+            --set configuration.lockReleaseDelay=${{ matrix.job.lockReleaseDelay }}
 
       - name: Ensure kured is ready
         uses: nick-fields/retry@v4
@@ -146,6 +150,11 @@ jobs:
         run: |
           kubectl apply -f install/kubernetes/rbac.yaml && kubectl apply -f install/kubernetes/deployment.yaml
 
+      - name: Record silences, locks and silencer logs in the background
+        run: |
+          mkdir -p "$RUNNER_TEMP/kured-alert-silencer-e2e"
+          nohup ./test/kind/record-silences.sh > "$RUNNER_TEMP/kured-alert-silencer-e2e/recorder.log" 2>&1 &
+
       - name: Create reboot sentinel files
         run: |
           ./test/kind/create-reboot-sentinels.sh
@@ -156,7 +165,7 @@ jobs:
         run: |
           ./test/kind/follow-coordinated-reboot.sh
 
-      - name: Check all silences were created
+      - name: Check the silences followed the reboots
         run: |
           ./test/kind/check-silences.sh
 

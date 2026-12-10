@@ -44,6 +44,17 @@ manifest:
 	sed -i 's|#\(.*\)--alertmanager-url=http://localhost:9093|\1--alertmanager-url=http://alertmanager.default:9093|g' \
 		install/kubernetes/deployment.yaml
 
+# Short timings for the e2e: a reboot in kind takes minutes, the recovery grace and lease must too.
+# Silences are extended when under half a lease is left, so they outlast an outage of the API or
+# DNS of up to half a lease (4m here), as when kind reboots two control-plane nodes at once (up to
+# 144s seen). Silences still end at recovery plus the grace, so a longer lease does not slow the test.
+.PHONY: e2e-manifest
+e2e-manifest: manifest
+	sed -i 's|#\(.*\)--recovery-grace=15m|\1--recovery-grace=1m|g' \
+		install/kubernetes/deployment.yaml
+	sed -i 's|#\(.*\)--lease=10m|\1--lease=8m|g' \
+		install/kubernetes/deployment.yaml
+
 .PHONY: format
 format:
 	echo "Format source code"
@@ -62,7 +73,7 @@ test: lint
 	go test ./...
 
 .PHONY: e2e
-e2e: image manifest
+e2e: image e2e-manifest
 	./test/kind/require-ci.sh
 	kind create cluster --name $(KIND_CLUSTER_NAME) --config .github/kind-cluster-$(KUBERNETES_VERSION).yaml
 	helm repo add kubereboot https://kubereboot.github.io/charts
@@ -82,6 +93,7 @@ e2e: image manifest
 	done
 	kubectl apply -f install/kubernetes/rbac.yaml
 	kubectl apply -f install/kubernetes/deployment.yaml
+	./test/kind/record-silences.sh &
 	./test/kind/create-reboot-sentinels.sh
 	./test/kind/follow-coordinated-reboot.sh
 	./test/kind/check-silences.sh
