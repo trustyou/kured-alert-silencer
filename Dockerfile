@@ -1,11 +1,11 @@
-FROM golang:1.25.7 AS builder
+FROM golang:1.27.5 AS builder
 
 ARG VERSION
 
 COPY . .
 RUN VERSION=${VERSION} make kured-alert-silencer
 
-FROM alpine:3.23.3
+FROM alpine:3.25.0
 
 RUN apk update --no-cache \
   && apk upgrade --no-cache \
