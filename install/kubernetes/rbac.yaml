@@ -31,3 +31,28 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
   name: kured-alert-silencer
+---
+# Read the node being rebooted (boot ID, Ready, cordon) to end its silences when it is back.
+# Without it the silencer degrades to keeping silences while the lock is held, up to the cap.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kured-alert-silencer
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs:
+      - get
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kured-alert-silencer
+subjects:
+  - kind: ServiceAccount
+    namespace: kube-system
+    name: kured-alert-silencer
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kured-alert-silencer
