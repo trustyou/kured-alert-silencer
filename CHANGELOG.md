@@ -5,6 +5,127 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.1.0](https://github.com/trustyou/kured-alert-silencer/tree/v0.1.0) - 2026-12-10
+
+### Added
+
+- install: Grant get on nodes and roll out with Recreate
+- Silences follow the reboot instead of a fixed duration
+  - **BREAKING**: --silence-duration is now the maximum duration of a
+silence and its default rises from 10m to 2h. New flags --recovery-grace
+(default 15m) and --lease (default 10m, minimum 2m). The silencer needs
+get on nodes. --silence-matchers-json is validated at startup and its
+templates fail on unknown keys. Silences created by 0.0.x are left to
+run out on their own.
+
+### Documentation
+
+- Add ADR-0001, silences follow the reboot and cover only what it affects
+- Document silences that follow the reboot and lists of matchers
+
+### Build
+
+- deps: Update golang Docker tag to v1.23.3
+- deps: Update module github.com/aws/smithy-go to v1.22.1
+- deps: Update kubernetes packages to v0.31.3
+- deps: Update golang Docker tag to v1.23.4
+- deps: Update module github.com/prometheus/common to v0.61.0
+- deps: Update kubernetes packages to v0.31.4
+- deps: Update golang Docker tag to v1.23.5
+- deps: Update module github.com/aws/smithy-go to v1.22.2
+- deps: Update module github.com/spf13/pflag to v1.0.6
+- deps: Update golang Docker tag to v1.23.6
+- deps: Update alpine Docker tag to v3.21.3
+- deps: Update kubernetes packages to v0.32.2
+- deps: Update helm/kind-action action to v1.12.0
+- deps: Update wagoid/commitlint-github-action action to v6.2.1
+- deps: Update golang Docker tag to v1.24.0
+- deps: Update module github.com/spf13/cobra to v1.9.1
+- deps: Update module github.com/prometheus/common to v0.62.0
+- deps: Update module github.com/prometheus/alertmanager to v0.28.0
+- deps: Update nick-invision/retry action to v3.0.1
+- deps: Update module github.com/aws/smithy-go to v1.22.3
+- deps: Update nick-invision/retry action to v3.0.2
+- deps: Update dependency go to v1.24.1
+- deps: Update golang Docker tag to v1.24.1
+- deps: Update module github.com/prometheus/alertmanager to v0.28.1
+- deps: Update kubernetes packages to v0.32.3
+- deps: Update dependency go to v1.24.2
+- deps: Update golang Docker tag to v1.24.2
+- deps: Update module github.com/prometheus/common to v0.63.0
+- deps: Bump golang.org/x/net from 0.35.0 to 0.36.0
+- deps: Update module github.com/spf13/viper to v1.20.1
+- deps: Update kubernetes packages to v0.32.4
+- deps: Update kubernetes packages to v0.33.0
+- deps: Update dependency go to v1.24.3
+- deps: Update golang Docker tag to v1.24.3
+- deps: Update kubernetes packages to v0.33.1
+- deps: Update golang Docker tag to v1.24.4
+- deps: Update dependency go to v1.24.4
+- deps: Update module github.com/aws/smithy-go to v1.22.4
+- deps: Update kubernetes packages to v0.33.2
+- deps: Update dependency go to v1.24.5
+- deps: Update golang Docker tag to v1.24.5
+- deps: Update dependency go to v1.25.3
+- deps: Update golang Docker tag to v1.25.3
+- deps: Update module github.com/stretchr/testify to v1.11.1
+- deps: Update module github.com/aws/smithy-go to v1.23.0
+- deps: Update actions/checkout action to v5
+- deps: Update alpine Docker tag to v3.22.2
+- deps: Update module github.com/spf13/pflag to v1.0.10
+- deps: Update kubernetes packages to v0.34.1
+- deps: Update module github.com/prometheus/common to v0.67.1
+- deps: Update actions/setup-go action to v6
+- deps: Update module github.com/spf13/viper to v1.21.0
+- deps: Update module github.com/go-openapi/strfmt to v0.24.0
+- deps: Update module github.com/spf13/cobra to v1.10.1
+- deps: Update module github.com/aws/smithy-go to v1.23.1
+- deps: Update module github.com/prometheus/common to v0.67.2
+- deps: Update module github.com/aws/smithy-go to v1.23.2
+- deps: Update dependency go to v1.25.4
+- deps: Update golang Docker tag to v1.25.4
+- deps: Update kubernetes packages to v0.34.2
+- deps: Update module github.com/prometheus/common to v0.67.3
+- deps: Update module github.com/go-openapi/strfmt to v0.25.0
+- deps: Update helm/kind-action action to v1.13.0
+- deps: Update module github.com/prometheus/alertmanager to v0.29.0
+- deps: Update actions/checkout action to v6
+- deps: Update module github.com/prometheus/common to v0.67.4
+- deps: Update golang Docker tag to v1.25.5
+- deps: Update dependency go to v1.25.5
+- deps: Update module github.com/spf13/cobra to v1.10.2
+- deps: Update kubernetes packages to v0.34.3
+- deps: Update alpine Docker tag to v3.23.0
+- deps: Update module github.com/aws/smithy-go to v1.24.0
+- deps: Update alpine Docker tag to v3.23.2
+- deps: Update module github.com/prometheus/common to v0.67.5
+- deps: Update module github.com/sirupsen/logrus to v1.9.4
+- deps: Update dependency go to v1.25.6
+- deps: Update golang Docker tag to v1.25.6
+- deps: Update alpine Docker tag to v3.23.3
+- deps: Update dependency go to v1.25.7
+- deps: Update golang Docker tag to v1.25.7
+- deps: Update module github.com/aws/smithy-go to v1.24.1
+- deps: Update module github.com/aws/smithy-go to v1.24.2
+- deps: Update module github.com/go-openapi/strfmt to v0.26.1
+- deps: Update dependency go to v1.26.2
+- deps: Update Go to 1.27.5, all Go modules and alpine to 3.25.0
+- Push multi-arch images with docker buildx build
+- Migrate renovate config and pre-commit stage names
+
+### Testing
+
+- Update Kubernetes tests version to 1.33 and 1.32
+- Never let a kind node reboot arm the host hardware watchdog
+- Assert in the e2e that silences follow the reboot
+
+### Ci
+
+- Tag releases with the org release app
+- Fix e2e on current runners and bound failed-job reruns
+- Raise inotify limits before creating the 5-node kind cluster
+- Add a stable e2e result check for branch protection
+
 ## [v0.0.11](https://github.com/trustyou/kured-alert-silencer/tree/v0.0.11) - 2024-11-05
 
 ### Fixed
