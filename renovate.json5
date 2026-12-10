@@ -3,11 +3,11 @@
   extends: ["config:recommended"],
   packageRules: [
     {
-      matchPackagePatterns: ".*",
+      matchPackageNames: ["*"],
       commitMessagePrefix: "build(deps): ",
     },
     {
-      matchPackagePatterns: ".*",
+      matchPackageNames: ["*"],
       matchUpdateTypes: ["patch"],
       matchCurrentVersion: "!/^0/",
       automerge: true,
