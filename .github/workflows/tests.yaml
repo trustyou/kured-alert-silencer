@@ -172,3 +172,18 @@ jobs:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run retry-workflow.yaml -F run_id=${{ github.run_id }}
+
+  # The one e2e check that branch protection requires. Matrix job names carry the
+  # Kubernetes version, so requiring them directly breaks on every version bump.
+  # always() matters: a required check that is skipped counts as passed.
+  e2e-passed:
+    name: End-to-End tests passed
+    runs-on: ubuntu-latest
+    needs:
+      - e2e-manifests-command
+    if: always()
+    steps:
+      - name: Require every e2e matrix job to succeed
+        run: |
+          echo "e2e result: ${{ needs.e2e-manifests-command.result }}"
+          test "${{ needs.e2e-manifests-command.result }}" = success
