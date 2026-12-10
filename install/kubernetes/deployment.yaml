@@ -8,7 +8,10 @@ metadata:
     app.kubernetes.io/component: alert-silencer
     app.kubernetes.io/part-of: kured
 spec:
+  # One silencer at a time: Recreate stops the old pod before the new one starts
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: kured-alert-silencer
@@ -42,9 +45,11 @@ spec:
           command:
             - /usr/bin/kured-alert-silencer
             - --log-level=debug
-#            - --silence-duration=10m
+#            - --silence-duration=2h
+#            - --recovery-grace=15m
+#            - --lease=10m
 #            - --alertmanager-url=http://localhost:9093
 #            - >-
-#              --silence-matchers-json=[{"name": "instance", "value": "{{.NodeName}}","isRegex": false},
-#              {"name": "alertname", "value": "Foo", "isRegex": false}
+#              --silence-matchers-json=[{"name": "instance", "value": "{{.NodeName}}", "isRegex": false},
+#              [{"name": "alertname", "value": "Foo", "isRegex": false}, {"name": "node", "value": "{{.NodeName}}", "isRegex": false}]
 #              ]

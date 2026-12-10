@@ -41,8 +41,6 @@ push-images:
 manifest:
 	sed -i "s#image: ghcr.io/.*kured-alert-silencer.*#image: ghcr.io/$(DH_ORG)/kured-alert-silencer:$(VERSION)#g" \
 		install/kubernetes/deployment.yaml
-	sed -i 's|#\(.*\)--silence-duration=10m|\1--silence-duration=1h|g' \
-		install/kubernetes/deployment.yaml
 	sed -i 's|#\(.*\)--alertmanager-url=http://localhost:9093|\1--alertmanager-url=http://alertmanager.default:9093|g' \
 		install/kubernetes/deployment.yaml
 
