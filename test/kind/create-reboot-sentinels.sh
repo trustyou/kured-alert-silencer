@@ -4,6 +4,9 @@
 KUBECTL_CMD="${KUBECTL_CMD:-kubectl}"
 SENTINEL_FILE="${SENTINEL_FILE:-/var/run/reboot-required}"
 
+"$(dirname "$0")/require-ci.sh" || exit 1
+"$(dirname "$0")/disable-node-watchdog.sh" || exit 1
+
 echo "Creating reboot sentinel on all nodes"
 
 # Restart all nodes except last worker used to run alertmanager

@@ -65,6 +65,7 @@ test: lint
 
 .PHONY: e2e
 e2e: image manifest
+	./test/kind/require-ci.sh
 	kind create cluster --name $(KIND_CLUSTER_NAME) --config .github/kind-cluster-$(KUBERNETES_VERSION).yaml
 	helm repo add kubereboot https://kubereboot.github.io/charts
 	kubectl apply -f test/alertmanager.yaml
