@@ -102,6 +102,14 @@ jobs:
               systemctl status docker
           EOF
 
+      # Every kind node runs systemd, containerd and a kubelet, each holding inotify instances: with
+      # the runner's default limits the kubelet of the last node to join never becomes healthy.
+      # https://kind.sigs.k8s.io/docs/user/known-issues/#pod-errors-due-to-too-many-open-files
+      - name: Raise inotify limits for a 5-node kind cluster
+        run: |
+          sysctl fs.inotify.max_user_instances fs.inotify.max_user_watches
+          sudo sysctl -w fs.inotify.max_user_instances=8192 fs.inotify.max_user_watches=524288
+
       # Default name for helm/kind-action kind clusters is "chart-testing"
       - name: Create kind cluster with 5 nodes
         uses: helm/kind-action@v1.15.1
